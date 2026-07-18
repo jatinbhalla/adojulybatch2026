@@ -1,0 +1,26 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+  - task: JavaToolInstaller@0
+    inputs:
+      versionSpec: '17'
+      jdkArchitectureOption: 'x64'
+      jdkSourceOption: 'PreInstalled'
+
+  - task: Maven@4
+    inputs:
+      mavenPomFile: 'java-webapp/pom.xml'
+      goals: 'clean package'
+      options: '-B'
+      publishJUnitResults: false
+
+  - task: PublishBuildArtifacts@1
+    inputs:
+      PathtoPublish: 'java-webapp/target'
+      ArtifactName: 'java-webapp-artifact'
