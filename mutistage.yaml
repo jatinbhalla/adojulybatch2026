@@ -10,7 +10,7 @@ pr:
       - main
 
 pool:
-  vmImage: 'ubuntu-latest'
+  name: default
 
 variables:
   mavenPomFile: 'java-webapp/pom.xml'
