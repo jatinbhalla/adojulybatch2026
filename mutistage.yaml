@@ -22,11 +22,11 @@ stages:
   jobs:
   - job: BuildJob
     steps:
-    - task: JavaToolInstaller@0
-      inputs:
-        versionSpec: '17'
-        jdkArchitectureOption: 'x64'
-        jdkSourceOption: 'PreInstalled'
+    # - task: JavaToolInstaller@0
+    #   inputs:
+    #     versionSpec: '17'
+    #     jdkArchitectureOption: 'x64'
+    #     jdkSourceOption: 'PreInstalled'
 
     - task: Maven@4
       inputs:
@@ -52,19 +52,24 @@ stages:
         echo "Running smoke tests and additional validation"
         echo "Add your test command here"
 
-# - stage: Deploy
-#   displayName: Deploy to demo environment
-#   dependsOn:
-#     - Build
-#     - Test
-#   condition: succeeded()
-#   jobs:
-#   - deployment: DeployToDemo
-#     environment: 'demo'
-#     strategy:
-#       runOnce:
-#         deploy:
-#           steps:
-#           - script: |
-#               echo "Deploying the packaged app"
-#               echo "Replace this step with your real deployment logic"
+- stage: Deploy
+  displayName: Deploy to demo environment
+  dependsOn:
+    - Build
+    - Test
+  condition: succeeded()
+  jobs:
+  - deployment: DeployToDemo
+    displayName: Deploy to demo
+    environment: 'dev'
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - download: current
+            artifact: '$(artifactName)'
+
+          - script: |
+              echo "Deploying the packaged app"
+              echo "Replace this step with your real deployment logic"
+              echo "This stage will pause for manual verification if the environment requires approval"
