@@ -10,6 +10,17 @@ parameters:
   type: string
   default: "clean package"
 
+- name: environment
+  displayName: Select Environment
+  type: string
+  default: dev
+  values:
+    - dev
+    - test
+    - prod
+    - none
+
+
 pool:
   name: 'default'
 
