@@ -7,8 +7,38 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 
 public class App {
+    static int resolvePort(String[] args) {
+        String portValue = null;
+
+        if (args != null && args.length > 0 && args[0] != null && !args[0].isBlank()) {
+            portValue = args[0];
+        }
+
+        if (portValue == null || portValue.isBlank()) {
+            portValue = System.getProperty("server.port");
+        }
+
+        if (portValue == null || portValue.isBlank()) {
+            portValue = System.getenv("PORT");
+        }
+
+        if (portValue == null || portValue.isBlank()) {
+            portValue = System.getenv("WEBSITES_PORT");
+        }
+
+        if (portValue == null || portValue.isBlank()) {
+            return 8080;
+        }
+
+        try {
+            return Integer.parseInt(portValue.trim());
+        } catch (NumberFormatException ex) {
+            return 8080;
+        }
+    }
+
     public static void main(String[] args) throws IOException {
-        int port = args.length > 0 ? Integer.parseInt(args[0]) : 8080;
+        int port = resolvePort(args);
 
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
         server.createContext("/", exchange -> {
