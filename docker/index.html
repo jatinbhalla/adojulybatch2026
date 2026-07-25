@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Sample HTML File</title>
+		<style>
+			body { font-family: Arial, sans-serif; margin: 2rem; line-height: 1.6; }
+			header { margin-bottom: 1.5rem; }
+			pre { background:#f4f4f4; padding:1rem; border-radius:4px; }
+		</style>
+	</head>
+	<body>
+		<header>
+			<h1>Sample HTML File</h1>
+			<p>A minimal example to get started with Docker + static site testing.</p>
+		</header>
+
+		<main>
+			<section>
+				<h2>Features</h2>
+				<ul>
+					<li>Simple layout</li>
+					<li>Responsive meta tag</li>
+					<li>Inline styles for quick prototyping</li>
+				</ul>
+			</section>
+
+			<section>
+				<h2>Usage</h2>
+				<p>Place this file in your web root (for example a Docker container) and serve it with any static web server.</p>
+				<pre><code>docker run --rm -p 8080:80 -v %cd%:/usr/share/nginx/html:ro nginx</code></pre>
+			</section>
+
+			<section>
+				<h2>Links</h2>
+				<p><a href="https://www.docker.com/" target="_blank" rel="noopener">Docker</a></p>
+			</section>
+		</main>
+
+		<footer>
+			<p>&copy; 2026 Sample</p>
+		</footer>
+	</body>
+</html>

@@ -4,33 +4,34 @@ trigger:
       - main
       - feature
 
+parameters:
+- name: mavenGoals
+  displayName: Maven Goals
+  type: string
+  default: "clean package"
+
 pool:
   name: 'default'
 
 steps:
-  # - task: JavaToolInstaller@0
-  #   inputs:
-  #     versionSpec: '17'
-  #     jdkArchitectureOption: 'x64'
-  #     jdkSourceOption: 'PreInstalled'
-  - task: SonarCloudPrepare@4
-    inputs:
-      SonarQube: 'sonarcloud'
-      organization: 'jatinbhalla1991'
-      scannerMode: 'other'
+- task: SonarCloudPrepare@4
+  inputs:
+    SonarQube: 'sonarcloud'
+    organization: 'jatinbhalla1991'
+    scannerMode: 'other'
 
-  - task: SonarCloudAnalyze@4
-    inputs:
-      jdkversion: 'JAVA_HOME_17_X64'
+- task: SonarCloudAnalyze@4
+  inputs:
+    jdkversion: 'JAVA_HOME_17_X64'
 
-  - task: Maven@4
-    inputs:
-      mavenPomFile: 'java-webapp/pom.xml'
-      goals: 'clean package'
-      options: '-B'
-      publishJUnitResults: false
+- task: Maven@4
+  inputs:
+    mavenPomFile: 'java-webapp/pom.xml'
+    goals: ${{ parameters.mavenGoals }}
+    options: '-B'
+    publishJUnitResults: false
 
-  - task: PublishBuildArtifacts@1
-    inputs:
-      PathtoPublish: 'java-webapp/target'
-      ArtifactName: 'java-webapp-artifact'
+- task: PublishBuildArtifacts@1
+  inputs:
+    PathtoPublish: 'java-webapp/target'
+    ArtifactName: 'java-webapp-artifact'
