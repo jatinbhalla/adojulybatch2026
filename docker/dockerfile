@@ -1,6 +1,5 @@
 FROM nginx
 COPY ./index.html /usr/share/nginx/html/index.html
 RUN apt-get update && apt-get install -y vim
-
 CMD [ "nginx", "-g", "daemon off;"]
 ENTRYPOINT ["nginx", "-g", "daemon off;"]

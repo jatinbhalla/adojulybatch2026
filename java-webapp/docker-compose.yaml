@@ -1,0 +1,18 @@
+version: '3.8'
+services:
+  java-webapp:
+    build: .
+    container_name: java-webapp
+    image: jatinbhalla1991/java-webapp:1.0.0
+    ports:
+      - "8080:8080"
+    volumes:
+      - demo:/app/target
+  
+  redis:
+    image: redis:7.0.11
+    ports:
+      - "6379:6379"
+
+volumes:
+  demo:
