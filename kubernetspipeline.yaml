@@ -65,9 +65,9 @@ stages:
         tokenPrefix: '__'
         tokenSuffix: '__'
 
-    - pwsh: |
-        New-Item -ItemType Directory -Force -Path "$(Build.SourcesDirectory)/k8s" | Out-Null
-        Copy-Item -Path "$(manifestFile)" -Destination "$(Build.SourcesDirectory)/k8s/menifest.yaml" -Force
+    - script: |
+        if not exist "%BUILD_SOURCESDIRECTORY%\k8s" mkdir "%BUILD_SOURCESDIRECTORY%\k8s"
+        copy "%MANIFESTFILE%" "%BUILD_SOURCESDIRECTORY%\k8s\menifest.yaml" /Y
       displayName: Prepare manifest for artifact
 
     - task: PublishBuildArtifacts@1
