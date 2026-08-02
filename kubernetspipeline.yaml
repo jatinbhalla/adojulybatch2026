@@ -99,10 +99,10 @@ stages:
       displayName: Deploy image to AKS
       inputs:
         azureSubscription: '$(azureSubscription)'
-        scriptType: bash
+        scriptType: ps
         scriptLocation: inlineScript
         inlineScript: |
-          set -e
+          $ErrorActionPreference = 'Stop'
           az aks install-cli
           az aks get-credentials --resource-group "$(aksResourceGroup)" --name "$(aksClusterName)" --overwrite-existing
           kubectl apply -f "$(Pipeline.Workspace)/manifests/k8s-manifest/menifest.yaml"
