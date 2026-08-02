@@ -30,7 +30,7 @@ spec:
     spec:
       containers:
       - name: myapp
-        image: jatinbhalla1991/javasample1:latest
+        image: __imageName__
         resources:
           limits:
             memory: "128Mi"

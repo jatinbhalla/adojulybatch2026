@@ -20,6 +20,10 @@ variables:
     value: 'dev'
   - name: imageTag
     value: '$(Build.BuildId)'
+  - name: imageName
+    value: '$(acrName).azurecr.io/$(imageRepository):$(imageTag)'
+  - name: manifestFile
+    value: 'java-webapp/menifest.yaml'
 
 stages:
 - stage: BuildAndPush
@@ -50,6 +54,26 @@ stages:
           $(imageTag)
           latest
 
+    - task: ReplaceTokens@7
+      displayName: Replace image token in manifest
+      inputs:
+        rootDirectory: '$(Build.SourcesDirectory)'
+        targetFiles: '$(manifestFile)'
+        encoding: 'utf-8'
+        tokenPrefix: '__'
+        tokenSuffix: '__'
+
+    - script: |
+        mkdir -p "$(Build.SourcesDirectory)/k8s"
+        cp "$(manifestFile)" "$(Build.SourcesDirectory)/k8s/menifest.yaml"
+      displayName: Prepare manifest for artifact
+
+    - task: PublishBuildArtifacts@1
+      displayName: Publish rendered Kubernetes manifest
+      inputs:
+        PathtoPublish: '$(Build.SourcesDirectory)/k8s'
+        ArtifactName: 'k8s-manifest'
+
 - stage: DeployToAKS
   displayName: Deploy to AKS
   dependsOn: BuildAndPush
@@ -59,6 +83,13 @@ stages:
     pool:
       vmImage: 'ubuntu-latest'
     steps:
+    - task: DownloadBuildArtifacts@0
+      displayName: Download Kubernetes manifest artifact
+      inputs:
+        buildType: 'current'
+        artifactName: 'k8s-manifest'
+        downloadPath: '$(Pipeline.Workspace)/manifests'
+
     - task: AzureCLI@2
       displayName: Deploy image to AKS
       inputs:
@@ -69,6 +100,5 @@ stages:
           set -e
           az aks install-cli
           az aks get-credentials --resource-group "$(aksResourceGroup)" --name "$(aksClusterName)" --overwrite-existing
-          sed -i "s|jatinbhalla1991/javasample1:latest|$(acrName).azurecr.io/$(imageRepository):$(imageTag)|g" java-webapp/menifest.yaml
-          kubectl apply -f java-webapp/menifest.yaml
+          kubectl apply -f "$(Pipeline.Workspace)/manifests/k8s-manifest/menifest.yaml"
           kubectl rollout status deployment/myapp -n $(kubernetesNamespace) --timeout=300s
