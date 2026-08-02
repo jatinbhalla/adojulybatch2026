@@ -5,17 +5,17 @@ trigger:
 
 variables:
   - name: azureSubscription
-    value: 'my-azure-service-connection'
+    value: 'azureportal'
   - name: acrServiceConnection
-    value: 'my-acr-service-connection'
+    value: 'azuredev'
   - name: acrName
-    value: 'myacr'
+    value: 'jatindemo1991'
   - name: imageRepository
     value: 'myapp'
   - name: aksResourceGroup
-    value: 'my-aks-rg'
+    value: 'kube'
   - name: aksClusterName
-    value: 'my-aks-cluster'
+    value: 'jatindemo'
   - name: kubernetesNamespace
     value: 'dev'
   - name: imageTag
@@ -31,7 +31,7 @@ stages:
   jobs:
   - job: Build
     pool:
-      vmImage: 'ubuntu-latest'
+      name: default
     steps:
     - checkout: self
 
@@ -81,7 +81,7 @@ stages:
   jobs:
   - job: Deploy
     pool:
-      vmImage: 'ubuntu-latest'
+      name: default
     steps:
     - task: DownloadBuildArtifacts@0
       displayName: Download Kubernetes manifest artifact
