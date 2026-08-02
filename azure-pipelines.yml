@@ -2,47 +2,73 @@ trigger:
   branches:
     include:
       - main
-      - feature
 
-parameters:
-- name: mavenGoals
-  displayName: Maven Goals
-  type: string
-  default: "clean package"
+variables:
+  - name: azureSubscription
+    value: 'my-azure-service-connection'
+  - name: acrServiceConnection
+    value: 'my-acr-service-connection'
+  - name: acrName
+    value: 'myacr'
+  - name: imageRepository
+    value: 'myapp'
+  - name: aksResourceGroup
+    value: 'my-aks-rg'
+  - name: aksClusterName
+    value: 'my-aks-cluster'
+  - name: kubernetesNamespace
+    value: 'dev'
+  - name: imageTag
+    value: '$(Build.BuildId)'
 
-- name: environment
-  displayName: Select Environment
-  type: string
-  default: dev
-  values:
-    - dev
-    - test
-    - prod
-    - none
+stages:
+- stage: BuildAndPush
+  displayName: Build and Push Docker Image
+  jobs:
+  - job: Build
+    pool:
+      vmImage: 'ubuntu-latest'
+    steps:
+    - checkout: self
 
+    - task: Maven@4
+      displayName: Build Java application
+      inputs:
+        mavenPomFile: 'java-webapp/pom.xml'
+        goals: 'clean package'
+        options: '-B'
+        publishJUnitResults: false
 
-pool:
-  name: 'default'
+    - task: Docker@2
+      displayName: Build and push image to ACR
+      inputs:
+        containerRegistry: '$(acrServiceConnection)'
+        repository: '$(imageRepository)'
+        command: 'buildAndPush'
+        Dockerfile: 'java-webapp/dockerfile'
+        tags: |
+          $(imageTag)
+          latest
 
-steps:
-- task: SonarCloudPrepare@4
-  inputs:
-    SonarQube: 'sonarcloud'
-    organization: 'jatinbhalla1991'
-    scannerMode: 'other'
-
-- task: SonarCloudAnalyze@4
-  inputs:
-    jdkversion: 'JAVA_HOME_17_X64'
-
-- task: Maven@4
-  inputs:
-    mavenPomFile: 'java-webapp/pom.xml'
-    goals: ${{ parameters.mavenGoals }}
-    options: '-B'
-    publishJUnitResults: false
-
-- task: PublishBuildArtifacts@1
-  inputs:
-    PathtoPublish: 'java-webapp/target'
-    ArtifactName: 'java-webapp-artifact'
+- stage: DeployToAKS
+  displayName: Deploy to AKS
+  dependsOn: BuildAndPush
+  condition: succeeded()
+  jobs:
+  - job: Deploy
+    pool:
+      vmImage: 'ubuntu-latest'
+    steps:
+    - task: AzureCLI@2
+      displayName: Deploy image to AKS
+      inputs:
+        azureSubscription: '$(azureSubscription)'
+        scriptType: bash
+        scriptLocation: inlineScript
+        inlineScript: |
+          set -e
+          az aks install-cli
+          az aks get-credentials --resource-group "$(aksResourceGroup)" --name "$(aksClusterName)" --overwrite-existing
+          sed -i "s|jatinbhalla1991/javasample1:latest|$(acrName).azurecr.io/$(imageRepository):$(imageTag)|g" java-webapp/menifest.yaml
+          kubectl apply -f java-webapp/menifest.yaml
+          kubectl rollout status deployment/myapp -n $(kubernetesNamespace) --timeout=300s
