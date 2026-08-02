@@ -1,3 +1,5 @@
+name: $(Build.DefinitionName)_$(Build.BuildId)
+
 trigger:
   branches:
     include:
@@ -63,9 +65,9 @@ stages:
         tokenPrefix: '__'
         tokenSuffix: '__'
 
-    - script: |
-        mkdir -p "$(Build.SourcesDirectory)/k8s"
-        cp "$(manifestFile)" "$(Build.SourcesDirectory)/k8s/menifest.yaml"
+    - pwsh: |
+        New-Item -ItemType Directory -Force -Path "$(Build.SourcesDirectory)/k8s" | Out-Null
+        Copy-Item -Path "$(manifestFile)" -Destination "$(Build.SourcesDirectory)/k8s/menifest.yaml" -Force
       displayName: Prepare manifest for artifact
 
     - task: PublishBuildArtifacts@1
